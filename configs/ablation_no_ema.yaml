@@ -1,0 +1,7 @@
+# SCoRe with the contribution target produced by the student itself rather than
+# by a weight-space moving average of it.  The "w/o EMA teacher" ablation row.
+inherits: score_frozen.yaml
+name: score_no_ema
+
+score:
+  ema_teacher: false

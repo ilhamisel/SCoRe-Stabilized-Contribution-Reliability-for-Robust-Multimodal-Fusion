@@ -1,0 +1,60 @@
+# Shared defaults.  Every configuration inherits this file and overrides only
+# what it is meant to vary, so capacity, optimiser, schedule and augmentation
+# are identical across the comparison and a difference in results can only come
+# from the field that was changed.
+name: base
+
+dataset: mosei
+modalities: [text, audio, visual]
+task: regression
+
+model:
+  mode: multimodal          # multimodal | early | unimodal
+  modality: text            # used only when mode == unimodal
+  d_model: 128
+  n_layers: 2
+  n_heads: 4
+  dropout: 0.1
+  n_classes: 7
+  encoder: transformer
+  max_len: 128
+  gate_kwargs: {}
+
+train:
+  epochs: 40
+  patience: 10
+  batch_size: 128
+  eval_batch_size: 256
+  lr: 0.0015
+  weight_decay: 0.01
+  warmup_frac: 0.06
+  grad_clip: 1.0
+
+loss:
+  nll: 1.0
+  l1: 1.0
+  ce: 0.3
+  modality: 0.5
+  corruption: 0.3
+  reliability: 0.5
+  beta_nll: 0.5
+  rel_tau: 0.5
+
+objective:
+  modality_supervision: true
+  reliability_loss: true
+  corruption_loss: true
+
+# Training-time missing / corruption simulation.  Applied identically to every
+# method, so robustness cannot come from the augmentation alone.
+augment:
+  enabled: true
+  p_missing: 0.5
+  p_double: 0.35
+  p_corrupt_any: 0.5
+  p_corrupt_modality: 0.35
+  sev_range: [0.1, 0.6]
+
+eval:
+  severities: [0.1, 0.2, 0.4, 0.6]
+  include_mixed: true

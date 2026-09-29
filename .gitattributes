@@ -1,0 +1,9 @@
+# Normalise text in the repository, and keep the shell scripts LF so they run
+# on Linux after a checkout from Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf

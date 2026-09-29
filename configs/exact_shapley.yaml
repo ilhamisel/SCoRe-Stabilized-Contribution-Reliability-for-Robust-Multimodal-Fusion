@@ -1,0 +1,9 @@
+# Exact per-sample Shapley values over all 2**M coalitions instead of the
+# leave-one-out contribution.  At three modalities this doubles the coalition
+# budget from four passes to eight.  Everything else is unchanged, so the
+# difference in results is the price of exactness and nothing else.
+inherits: score_frozen.yaml
+name: score_exact_shapley
+
+score:
+  target: shapley

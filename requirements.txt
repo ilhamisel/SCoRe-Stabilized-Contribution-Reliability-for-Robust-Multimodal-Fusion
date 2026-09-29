@@ -1,0 +1,11 @@
+# Versions this code was developed and tested against.  Newer minor versions of
+# each are expected to work; the pins exist so a reproduction attempt starts
+# from a known-good set.
+torch>=2.0,<3.0
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+pytest>=7.4

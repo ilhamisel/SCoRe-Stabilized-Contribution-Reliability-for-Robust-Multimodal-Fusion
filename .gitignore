@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Corpora are not redistributable; see docs/data.md.
+data/
+runs/
+results/
+*.npz
+*.pt
+*.ckpt
+
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store

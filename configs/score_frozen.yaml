@@ -1,0 +1,62 @@
+# SCoRe, the configuration every published number was produced under.
+#
+# Nothing in this file was tuned after the test split was first evaluated.  The
+# ten seeds 0-9 were fixed before the runs began.
+inherits: base.yaml
+name: score
+
+model:
+  gate_kwargs:
+    use_uncertainty: true
+    use_quality: true
+    use_corruption: true
+    gate: dynamic
+    # Feed the pre-sigmoid logit to the softmax.  The squashed form bounds the
+    # achievable weight ratio at exp(1/tau) however certain the gate is.
+    gate_score: logit
+    temp: fixed
+    tau_init: 0.25
+
+score:
+  # Match the gate to the contribution target.
+  match: true
+  lambda_match: 1.0
+  temperature: 0.5
+  matching: kl
+  # Leave-one-out contribution: M+1 coalition passes, not 2**M.
+  target: loo
+  loo_clamp: true
+  warmup_epochs: 0
+  teacher_from_warmup: false
+  # Pairwise ordinal regulariser on the gate logits.
+  rank: true
+  lambda_rank: 0.5
+  rank_epsilon: 0.001
+  # EMA teacher producing the coalition predictions.
+  ema_teacher: true
+  ema_beta: 0.999
+
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+model_selection:
+  rule: minimum mean MAE over the selection conditions on the validation split
+  conditions: [clean, "missing::text", "missing::audio", "missing::visual"]
+  patience: 10
+  restores: best-epoch weights
+  test_never_used: true
+
+conventions:
+  ranking_input: clamped
+  note: >-
+    A single contribution tensor is computed per batch with clamp=loo_clamp
+    (true), and both the KL matching target and the pairwise ranking loss
+    consume that same clamped tensor.  The ranking term therefore supervises the
+    order between helpful and non-helpful modalities, not the order among
+    modalities that were all clamped to zero: pairs whose clamped values differ
+    by less than rank_epsilon are dropped.
+  target_source: >-
+    EMA teacher; the contribution is produced by the averaged weights and
+    detached before use.
+  stop_gradient: true
+
+frozen_sha256: d1d188b6c015f204a9efdaecc5993b08fd90be2eb016188287e76ef1f79bed8f

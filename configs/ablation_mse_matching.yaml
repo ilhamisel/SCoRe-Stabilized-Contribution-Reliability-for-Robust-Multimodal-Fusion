@@ -1,0 +1,7 @@
+# Coordinate-wise matching instead of the KL divergence to the temperature-
+# scaled contribution distribution.  The "w/o KL matching" ablation row.
+inherits: score_frozen.yaml
+name: score_mse_matching
+
+score:
+  matching: mse

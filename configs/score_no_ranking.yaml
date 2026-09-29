@@ -1,0 +1,10 @@
+# SCoRe without the pairwise ordinal regulariser.
+#
+# The regulariser is conditional: its sign varies by corpus and by text-encoder
+# strength.  Where it does not help, this is the configuration to use.  It is
+# also the "w/o ranking" row of the component ablation.
+inherits: score_frozen.yaml
+name: score_no_ranking
+
+score:
+  rank: false
