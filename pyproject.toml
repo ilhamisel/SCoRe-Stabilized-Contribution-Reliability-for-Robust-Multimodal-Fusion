@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "score-fusion"
-version = "1.0.0"
+version = "1.0.1"
 description = "Stabilized contribution reliability for robust multimodal fusion, with the UMCB evaluation protocol"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,7 +30,7 @@ dev = ["pytest>=7.4", "matplotlib>=3.7"]
 include = ["score*"]
 
 [tool.setuptools.package-data]
-score = ["benchmark/*.md"]
+score = ["benchmark/*.md", "benchmark/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

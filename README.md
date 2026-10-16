@@ -25,7 +25,40 @@ c[i,m] = v_i(M) - v_i(M \ {m}),     v_i(S) = -L(F_S(x_i), y_i)
 that is, the change in task utility when modality `m` is withheld from sample
 `i`. This costs `M+1` forward passes per step, not the `2^M` coalitions of
 exact Shapley valuation. At three modalities the exact estimator doubles the
-coalition budget without a resolved predictive gain.
+coalition budget, which the measurements price at 3.9% more time per epoch
+because the coalitions of one step share a single encoder pass, and returns no
+statistically resolved predictive gain for it.
+
+---
+
+## What the paper reports
+
+All figures are means over ten seeds unless the seed count says otherwise, on
+the frozen CMU-MOSEI grid, with the aggregate taken over the 58 perturbed
+conditions and the clean condition kept separate.
+
+| | SCoRe | Comparison |
+|:--|:--|:--|
+| Aggregate UMCB error | **0.6512** | lowest of the 22 evaluated configurations |
+| vs TMDC | +0.0157 | 95% CI [0.0064, 0.0250], Holm-adjusted *p* = 0.0042 |
+| vs EBMC | +0.0527 | 5 shared seeds, Holm-adjusted *p* = 0.0012 |
+| vs MRUF, official code | +0.0245 | Holm-adjusted *p* = 3.4e-5, lower in 10 of 10 |
+| Contribution-target drift | −17% to −19% | two corpora, two languages, both resolved |
+| Modality rank-flips | −9.5 points | same two corpora |
+| Parameters | 1,132,204 | the evaluated contemporary models are 2.5–5.2x larger |
+
+Three things that ordering does **not** say, and that the paper states
+explicitly:
+
+- The 22-way ranking is descriptive. Only the three contrasts above were
+  tested; the rest of the table is not a set of significance claims.
+- MRUF was not retuned for this feature space while SCoRe was configured for
+  it. That asymmetry can only work in SCoRe's favour and nothing here measures
+  its size.
+- SCoRe loses **more** accuracy relative to its own clean performance than its
+  comparators do — significantly, and in every shared seed. Lowest absolute
+  error under corruption and smallest relative degradation are different
+  properties, and only the first is claimed.
 
 ---
 
@@ -77,7 +110,7 @@ split:
 | Clean | 1 | No perturbation |
 | Missing | 6 | Every non-empty proper subset of {T, A, V} removed |
 | Corruption | 36 | 3 modalities x 3 operators x 4 severity levels |
-| Mixed | 16 | One modality absent while another is corrupted |
+| Mixed | 16 | 4 with all three streams corrupted, 12 with one absent and another corrupted |
 
 Severities are defined relative to a unit per-dimension standard deviation of
 the normalised feature tensors, and every condition uses a deterministic seed
@@ -106,7 +139,8 @@ protocol, not a judgement about those methods.
 
 ```
 score/              model, gate, contribution estimation, EMA teacher, losses
-score/benchmark/    UMCB conditions, corruption operators, evaluation loop
+score/benchmark/    UMCB conditions, corruption operators, evaluation loop,
+                    and the compatibility verdict for every surveyed method
 configs/            frozen configuration and ablation variants
 scripts/            end-to-end reproduction scripts
 tests/              protocol and estimator checks
@@ -146,24 +180,45 @@ The test split is not read during training or selection.
 These are documented because a method with known limits is more useful than one
 whose limits are undocumented.
 
-- The pairwise ordinal regularizer is **conditional**. Its sign varies by
-  corpus and by text-encoder strength, and it is disabled in
-  `configs/score_no_ranking.yaml` for settings where it does not help.
-- Contribution supervision **does not transfer** to discrete intent
-  classification. On a 30-way intent corpus the whole family placed behind a
-  text-only baseline.
-- Latency measurements in the paper were taken on a shared GPU; parameter
-  counts are exact and carry the cost comparison.
+- The pairwise ordinal regularizer is **conditional**. Its sign changes across
+  the three regression settings and none of the three contrasts resolves
+  (*p* = 0.068, 0.122, 0.681), so what is established is the inconsistency and
+  not an effect in either direction. `configs/score_no_ranking.yaml` disables
+  it.
+- The EMA teacher's effect on **target stability** resolves decisively. Its
+  separate effect on **predictive error** does not: +0.0059 and +0.0035 MAE on
+  the two corpora, at *p* = 0.139 and *p* = 0.374 over ten seeds each. The
+  direction agrees; the contrast does not resolve at this seed budget.
+- Contribution supervision was **not shown** to fail on discrete intent
+  classification, and was not shown to work either. The coalition utility in
+  this implementation is an absolute error on the prediction head, and a
+  30-way intent label is a nominal class index, so that error is a distance
+  between arbitrary integers. The run in the paper's appendix records what was
+  implemented; it is not evidence in either direction. A utility the task
+  admits — the cross-entropy of a coalition, or its change in log-likelihood —
+  would be needed first.
+- UMCB perturbs **features, not raw signals**, and only methods that accept a
+  fixed feature space can enter it. Nothing here measures raw-signal
+  robustness.
+- The cost comparison rests on **parameter count and training time**. Latency
+  was measured on a shared GPU, and the paper's two timing scripts use
+  different batch sizes, so that column is not matched across methods and no
+  conclusion rests on it.
 
 ---
 
 ## Citation
 
+The paper is under review at Expert Systems with Applications. Until it has a
+volume and a DOI, cite it as a submitted manuscript and update the entry once
+it appears.
+
 ```bibtex
 @article{sel2026score,
   title   = {SCoRe: Stabilized Contribution Reliability for Robust Multimodal Fusion},
   author  = {Sel, {\.I}lhami},
-  journal = {[Journal]},
+  journal = {Expert Systems with Applications},
+  note    = {Submitted},
   year    = {2026}
 }
 ```

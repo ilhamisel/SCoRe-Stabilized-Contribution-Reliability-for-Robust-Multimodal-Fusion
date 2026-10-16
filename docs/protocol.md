@@ -18,7 +18,7 @@ At three modalities and four severities the grid is 59 conditions.
 | Clean | 1 | No perturbation |
 | Missing | 6 | Every non-empty proper subset of {T, A, V} removed |
 | Single-modality corruption | 36 | 3 modalities x 3 operators x 4 severities |
-| Mixed | 16 | One stream absent while another is degraded |
+| Mixed | 16 | 4 with all three streams degraded, 12 with one absent and another degraded |
 
 The mixed family is 4 all-corrupt conditions (one per severity) plus 12
 absent-and-degraded conditions (3 choices of absent stream x 4 severities).

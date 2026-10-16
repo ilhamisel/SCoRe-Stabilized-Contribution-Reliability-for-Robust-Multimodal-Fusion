@@ -1,18 +1,23 @@
 cff-version: 1.2.0
 message: If you use this software or the UMCB protocol, please cite the paper.
 title: "SCoRe: Stabilized Contribution Reliability for Robust Multimodal Fusion"
-version: 1.0.0
+version: 1.0.1
 license: MIT
+repository-code: "https://github.com/ilhamisel/SCoRe-Stabilized-Contribution-Reliability-for-Robust-Multimodal-Fusion"
 authors:
   - family-names: Sel
     given-names: İlhami
     affiliation: "Department of Computer Engineering, Faculty of Engineering, İnönü University, Malatya, Türkiye"
     email: ilhami.sel@inonu.edu.tr
+    orcid: "https://orcid.org/0000-0003-0222-7017"
 preferred-citation:
   type: article
   title: "SCoRe: Stabilized Contribution Reliability for Robust Multimodal Fusion"
+  journal: "Expert Systems with Applications"
+  notes: "Submitted; under review."
   year: 2026
   authors:
     - family-names: Sel
       given-names: İlhami
       affiliation: "Department of Computer Engineering, Faculty of Engineering, İnönü University, Malatya, Türkiye"
+      orcid: "https://orcid.org/0000-0003-0222-7017"

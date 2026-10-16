@@ -1,7 +1,7 @@
 """SCoRe: stabilized contribution reliability for robust multimodal fusion."""
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 from .contribution import (CoalitionEvaluator, contribution_targets,
                            normalised_targets)
