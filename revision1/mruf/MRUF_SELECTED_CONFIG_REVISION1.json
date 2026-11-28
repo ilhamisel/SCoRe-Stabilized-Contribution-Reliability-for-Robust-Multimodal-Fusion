@@ -1,0 +1,11 @@
+{
+  "selected": {
+    "learning_rate": 0.0001,
+    "batch_size": 32,
+    "text_dropout": 0.1
+  },
+  "trial": 6,
+  "valid_mae_best": 0.6068944334983826,
+  "is_default": false,
+  "rule": "minimum validation MAE of the best-epoch model; test never read"
+}

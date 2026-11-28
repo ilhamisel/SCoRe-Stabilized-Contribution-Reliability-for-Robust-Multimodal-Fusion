@@ -1,0 +1,105 @@
+# Revision 1 (ESWA-D-26-43421): the four new arms the reviewers asked for.
+#
+# The design, the contrasts and the decision rules are fixed in
+# Revision_1/ANALYSIS_PLAN.md, written before any of these was run.
+# Every value below is the frozen M3's or is the one field the arm varies.
+# Nothing is tuned here.
+#
+# Arms reused unchanged, from their own files:
+#   M0, M1, M2, M3   configs/stage3/ablation.yaml (CMU-MOSEI)
+#                    configs/stage4/models.yaml   (CH-SIMS v2.0)
+#   radf_v2          the gated backbone with no contribution term
+
+_arch: &arch
+  fusion: radf
+  fusion_kwargs:
+    use_uncertainty: true
+    use_quality: true
+    use_corruption: true
+    gate: dynamic
+    gate_score: logit
+    temp: fixed
+    tau_init: 0.25
+
+_obj: &obj
+  reliability_loss: true
+  corruption_loss: true
+
+_obj_no_rel: &obj_no_rel
+  reliability_loss: false
+  corruption_loss: true
+
+# ---------------------------------------------------------------- R2.2
+# Matching loss x target normalisation, EMA teacher on, ranking off.
+#   MSE x sum      = M1 (existing)
+#   KL  x softmax  = M2 (existing)
+R22_kl_sum:
+  group: r22
+  display: "KL matching, sum-normalised target"
+  model: *arch
+  objective: *obj
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: kl
+    target_norm: sum
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: false
+
+R22_mse_softmax:
+  group: r22
+  display: "MSE matching, softmax target"
+  model: *arch
+  objective: *obj
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: mse
+    target_norm: softmax
+    shap_temperature: 0.5
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: false
+
+# ---------------------------------------------------------------- R2.4
+# Contribution supervision alone: the competence term L_rel is switched off
+# and nothing else changes.  Competence alone is radf_v2; the combination is
+# M2 (matching only) or M3 (the frozen model).
+R24_M2_no_rel:
+  group: r24
+  display: "M2 without the competence term"
+  model: *arch
+  objective: *obj_no_rel
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: kl
+    shap_temperature: 0.5
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: false
+
+R24_M3_no_rel:
+  group: r24
+  display: "M3 without the competence term"
+  model: *arch
+  objective: *obj_no_rel
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: kl
+    shap_temperature: 0.5
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: true
+    lambda_rank: 0.5
+    rank_epsilon: 0.001

@@ -1,0 +1,37 @@
+{
+  "why_permitted": "Section 7 allows a validation-only search for MRUF alone, to compensate for the mismatch between its published hyperparameters (tuned for raw MMSA features with a fine-tuned BERT) and our pre-normalised feature space. The first attempt left them untouched and MRUF underperformed a text-only control, which is evidence of mismatch rather than of method quality.",
+  "explicitly_not_granted_to_M3": "M3 is frozen at SHA-256 6b7a019de8fd3bcb82d515b05d99756e12f1eba86938ba535699e61da46f31de and receives no search budget of any kind. This asymmetry favours MRUF and is deliberate.",
+  "selection_rule": "minimum validation loss; the test split is never read",
+  "space": {
+    "learning_rate": [
+      1e-05,
+      5e-05,
+      0.0001,
+      0.0002
+    ],
+    "batch_size": [
+      16,
+      32,
+      64
+    ],
+    "text_dropout": [
+      0.1,
+      0.3,
+      0.5
+    ]
+  },
+  "max_trials": 12,
+  "budget_note": "Grid is capped at 12 validation runs. If the best validation configuration is still worse than the published default, the default is reported instead.",
+  "forbidden": [
+    "selecting any configuration by test-set performance",
+    "changing MRUF's architecture, objective or coalition machinery",
+    "extending the search after seeing UMCB results"
+  ],
+  "execution_status": {
+    "executed": false,
+    "reason": "Measured cost on the GloVe track is ~2.9 min/epoch for the core model alone under current GPU load; their full training runs a model triple with two distillation kernels and stops on its own patience, so a single seed is 2-4 hours. Twelve search trials plus five seeds was not reachable in this session.",
+    "what_was_run_instead": "Their published default hyperparameters, unchanged, with their own validation-based early stopping run to completion.",
+    "direction_of_the_deviation": "This DISADVANTAGES MRUF. The search existed precisely to compensate the mismatch between hyperparameters tuned for their preprocessing and our feature space; withholding it leaves that mismatch uncorrected. Any MRUF number from this run is therefore a lower bound on what a properly searched MRUF would achieve, and must be read that way.",
+    "declared_before_results": true
+  }
+}

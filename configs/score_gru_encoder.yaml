@@ -1,0 +1,10 @@
+# SCoRe with GRU modality encoders in place of the Transformer encoders.
+#
+# The second-backbone check of the revision: the encoder is the only thing
+# that changes; the gate, the losses, the optimiser, the schedule and every
+# hyperparameter are those of the frozen configuration.
+inherits: score_frozen.yaml
+name: score_gru_encoder
+
+model:
+  encoder: gru

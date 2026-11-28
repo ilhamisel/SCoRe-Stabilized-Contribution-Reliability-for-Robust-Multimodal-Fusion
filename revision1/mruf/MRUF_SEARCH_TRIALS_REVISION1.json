@@ -1,0 +1,70 @@
+{
+  "draw_seed": 20261124,
+  "default": {
+    "learning_rate": 0.0001,
+    "batch_size": 32,
+    "text_dropout": 0.3
+  },
+  "trials": [
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 32,
+      "text_dropout": 0.3
+    },
+    {
+      "learning_rate": 1e-05,
+      "batch_size": 32,
+      "text_dropout": 0.1
+    },
+    {
+      "learning_rate": 1e-05,
+      "batch_size": 32,
+      "text_dropout": 0.5
+    },
+    {
+      "learning_rate": 5e-05,
+      "batch_size": 16,
+      "text_dropout": 0.5
+    },
+    {
+      "learning_rate": 5e-05,
+      "batch_size": 64,
+      "text_dropout": 0.1
+    },
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 16,
+      "text_dropout": 0.3
+    },
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 32,
+      "text_dropout": 0.1
+    },
+    {
+      "learning_rate": 0.0001,
+      "batch_size": 64,
+      "text_dropout": 0.3
+    },
+    {
+      "learning_rate": 0.0002,
+      "batch_size": 16,
+      "text_dropout": 0.1
+    },
+    {
+      "learning_rate": 0.0002,
+      "batch_size": 32,
+      "text_dropout": 0.1
+    },
+    {
+      "learning_rate": 0.0002,
+      "batch_size": 64,
+      "text_dropout": 0.3
+    },
+    {
+      "learning_rate": 0.0002,
+      "batch_size": 64,
+      "text_dropout": 0.5
+    }
+  ]
+}

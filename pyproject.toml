@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "score-fusion"
-version = "1.0.1"
+version = "1.1.0"
 description = "Stabilized contribution reliability for robust multimodal fusion, with the UMCB evaluation protocol"
 readme = "README.md"
 requires-python = ">=3.10"

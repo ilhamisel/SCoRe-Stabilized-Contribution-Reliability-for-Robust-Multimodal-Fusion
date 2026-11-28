@@ -1,0 +1,47 @@
+diff --git a/train.py b/train.py
+index 91ec6c8..084f3a6 100644
+--- a/train.py
++++ b/train.py
+@@ -78,6 +78,8 @@ if __name__ == "__main__":
+         mode=args.mode,
+         is_distill=is_distill,
+         gpu_ids=gpu_ids,
+-        num_workers=4,
++        # 0 on Windows: the aligned CMU-MOSEI pickle is ~4 GB in memory and
++        # spawned workers each re-materialise it, which kills them.
++        num_workers=0,
+         verbose_level=args.verbose,
+     )
+\ No newline at end of file
+diff --git a/trains/singleTask/MRUF.py b/trains/singleTask/MRUF.py
+index 0af80d7..ec09732 100644
+--- a/trains/singleTask/MRUF.py
++++ b/trains/singleTask/MRUF.py
+@@ -68,11 +68,13 @@ class MRUF():
+         optimizer = optim.Adam(params,
+                                lr=self.args.learning_rate,
+                                weight_decay=weight_decay)
++        # torch >= 2.2 removed ReduceLROnPlateau's `verbose` argument.  Only
++        # the logging flag is dropped here; mode, factor and patience -- the
++        # parameters that affect training -- are exactly as released.
+         scheduler = ReduceLROnPlateau(
+             optimizer,
+             mode='min',
+             factor=0.5,
+-            verbose=True,
+             patience=self.args.patience
+         )
+ 
+@@ -300,7 +302,11 @@ class MRUF():
+ 
+                     train_loss += combined_loss.item()
+ 
+-                    y_pred.append(output['output_logit'].cpu())
++                    # Detached for the epoch's logging metrics only: the
++                    # released line kept every step's autograd graph alive
++                    # until the epoch ended (about 5 GB of host memory at
++                    # batch 16).  No value used in training changes.
++                    y_pred.append(output['output_logit'].detach().cpu())
+                     y_true.append(labels.cpu())
+ 
+                     if not left_epochs:

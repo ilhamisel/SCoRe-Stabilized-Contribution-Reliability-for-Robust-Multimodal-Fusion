@@ -1,0 +1,99 @@
+# Revision 1, R1.3b: the four arms on a second backbone.
+# Identical to the frozen arms except model.encoder (ANALYSIS_PLAN.md 13.2).
+G_radf:
+  group: revision1_gru
+  display: A5v2 RADF-v2 (proposed, pre-sigmoid gate) [GRU encoder]
+  model:
+    fusion: radf
+    fusion_kwargs:
+      use_uncertainty: true
+      use_quality: true
+      use_corruption: true
+      gate: dynamic
+      gate_score: logit
+      temp: fixed
+      tau_init: 0.25
+    encoder: gru
+  objective:
+    reliability_loss: true
+    corruption_loss: true
+G_M0:
+  group: revision1_gru
+  display: 'M0 MRUF recipe: clamped LOO, student, MSE [GRU encoder]'
+  model:
+    fusion: radf
+    fusion_kwargs:
+      use_uncertainty: true
+      use_quality: true
+      use_corruption: true
+      gate: dynamic
+      gate_score: logit
+      temp: fixed
+      tau_init: 0.25
+    encoder: gru
+  objective:
+    reliability_loss: true
+    corruption_loss: true
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: mse
+    ema_teacher: false
+    rank: false
+G_M1:
+  group: revision1_gru
+  display: M1 + EMA teacher [GRU encoder]
+  model:
+    fusion: radf
+    fusion_kwargs:
+      use_uncertainty: true
+      use_quality: true
+      use_corruption: true
+      gate: dynamic
+      gate_score: logit
+      temp: fixed
+      tau_init: 0.25
+    encoder: gru
+  objective:
+    reliability_loss: true
+    corruption_loss: true
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: mse
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: false
+G_M3:
+  group: revision1_gru
+  display: M3 + KL + ranking [GRU encoder]
+  model:
+    fusion: radf
+    fusion_kwargs:
+      use_uncertainty: true
+      use_quality: true
+      use_corruption: true
+      gate: dynamic
+      gate_score: logit
+      temp: fixed
+      tau_init: 0.25
+    encoder: gru
+  objective:
+    reliability_loss: true
+    corruption_loss: true
+  sota:
+    shapley: true
+    lambda_shap: 1.0
+    target: loo
+    loo_clamp: true
+    matching: kl
+    shap_temperature: 0.5
+    ema_teacher: true
+    ema_beta: 0.999
+    rank: true
+    lambda_rank: 0.5
+    rank_epsilon: 0.001

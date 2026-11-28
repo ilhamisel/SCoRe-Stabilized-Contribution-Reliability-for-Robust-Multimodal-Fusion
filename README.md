@@ -42,8 +42,10 @@ conditions and the clean condition kept separate.
 | Aggregate UMCB error | **0.6512** | lowest of the 22 evaluated configurations |
 | vs TMDC | +0.0157 | 95% CI [0.0064, 0.0250], Holm-adjusted *p* = 0.0042 |
 | vs EBMC | +0.0527 | 5 shared seeds, Holm-adjusted *p* = 0.0012 |
-| vs MRUF, official code | +0.0245 | Holm-adjusted *p* = 3.4e-5, lower in 10 of 10 |
+| vs MRUF, official code | +0.0198 | Holm-adjusted *p* = 1.4e-5, lower in 10 of 10 |
 | Contribution-target drift | −17% to −19% | two corpora, two languages, both resolved |
+| Same, on a fixed validation set | −75% to −83% | no augmentation; 10 of 10 seeds on both corpora |
+| Same, with GRU encoders | −75% to −88% | the effect recurs with a second encoder |
 | Modality rank-flips | −9.5 points | same two corpora |
 | Parameters | 1,132,204 | the evaluated contemporary models are 2.5–5.2x larger |
 
@@ -52,9 +54,20 @@ explicitly:
 
 - The 22-way ranking is descriptive. Only the three contrasts above were
   tested; the rest of the table is not a set of significance claims.
-- MRUF was not retuned for this feature space while SCoRe was configured for
-  it. That asymmetry can only work in SCoRe's favour and nothing here measures
-  its size.
+- MRUF received a registered validation-only search of twelve configurations
+  and is reported at the stronger of its released default and the selected
+  configuration, with best-validation-epoch weights. The first version of
+  the paper evaluated MRUF's last-epoch weights and reported +0.0245; that
+  was corrected. Against the selected configuration the difference is
+  +0.0221. See `revision1/`.
+- The gain of SCoRe over its own gated backbone is **not resolved**: +0.0059
+  on CMU-MOSEI (*p* = 0.055), and the backbone is lower by 0.0044 on
+  CH-SIMS v2.0 (*p* = 0.39). The same holds with GRU encoders. What resolves
+  is the effect on the supervision signal, not a reduction of error over the
+  backbone.
+- The claims are stated in mean absolute error. TMDC is ahead in correlation,
+  binary accuracy and F1; SCoRe has the lowest error and the highest
+  seven-class accuracy.
 - SCoRe loses **more** accuracy relative to its own clean performance than its
   comparators do — significantly, and in every shared seed. Lowest absolute
   error under corruption and smallest relative degradation are different
@@ -142,6 +155,8 @@ score/              model, gate, contribution estimation, EMA teacher, losses
 score/benchmark/    UMCB conditions, corruption operators, evaluation loop,
                     and the compatibility verdict for every surveyed method
 configs/            frozen configuration and ablation variants
+revision1/          analysis plan, result files and scripts of the first
+                    revision, and the material of the MRUF comparison
 scripts/            end-to-end reproduction scripts
 tests/              protocol and estimator checks
 docs/               protocol specification and data format
@@ -197,6 +212,16 @@ whose limits are undocumented.
   implemented; it is not evidence in either direction. A utility the task
   admits — the cross-entropy of a coalition, or its change in log-likelihood —
   would be needed first.
+- The gate identifies a corrupted modality only **slightly better than
+  chance** (AUROC 0.53 to 0.54), and contribution supervision does not change
+  that. The fusion weights are an allocation among the modalities that help;
+  they are not a detector of degradation.
+- The gate scores each modality from its own embedding, so it cannot follow
+  the 5 to 7 per cent of cases in which the contribution order of two
+  modalities depends on the third.
+- On CH-SIMS v2.0, with its short epochs, the teacher's target is more stable
+  than the student's and **further** from a consensus reference; on CMU-MOSEI
+  it is both more stable and closer. The decay 0.999 was not adapted.
 - UMCB perturbs **features, not raw signals**, and only methods that accept a
   fixed feature space can enter it. Nothing here measures raw-signal
   robustness.
