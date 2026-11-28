@@ -11,6 +11,8 @@ venv/
 data/
 runs/
 results/
+# The result tables of the first revision are small CSV summaries, not runs.
+!revision1/results/
 *.npz
 *.pt
 *.ckpt
